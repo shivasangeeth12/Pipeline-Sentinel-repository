@@ -1,0 +1,42 @@
+name: Hindsight live demo
+on:
+  workflow_dispatch:
+    inputs:
+      use_groq:
+        type: boolean
+        default: false
+        description: Ask Groq for an evidence-backed second opinion
+permissions:
+  contents: read
+jobs:
+  rehearsal:
+    if: github.ref == 'refs/heads/main'
+    environment: sentinel-demo
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Require live memory across four processes
+        env:
+          HINDSIGHT_API_KEY: ${{ secrets.HINDSIGHT_API_KEY }}
+          BANK_ID: ${{ vars.BANK_ID }}
+          HINDSIGHT_URL: ${{ vars.HINDSIGHT_URL }}
+          GROQ_API_KEY: ${{ inputs.use_groq && secrets.GROQ_API_KEY || '' }}
+        run: |
+          python sentinel.py demo --live ${{ inputs.use_groq && '--ai' || '' }}
+          python sentinel.py gate --live ${{ inputs.use_groq && '--ai' || '' }}
+      - name: Export verified comparison only
+        uses: actions/upload-artifact@v4
+        with:
+          name: hindsight-compare
+          path: |
+            .sentinel/demo.json
+            .sentinel/latest.json
+          if-no-files-found: error
+          retention-days: 5

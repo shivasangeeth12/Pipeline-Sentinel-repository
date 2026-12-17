@@ -1,0 +1,42 @@
+name: Checkout release
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Test gate, memory adapters and Band bridge
+        run: python -m unittest discover -s tests -v
+      - name: Reproduce and remember an isolated failure
+        run: python sentinel.py lab examples/incident.json --offline --shoppers 4
+      - name: Check the submitted capacity using the recalled failure
+        run: python sentinel.py gate --offline
+      - name: Verify staged release
+        run: python .sentinel/offline/checkout.pyz 4
+      - name: Save the approved checkout build
+        uses: actions/upload-artifact@v4
+        with:
+          name: staged-checkout
+          path: .sentinel/offline/checkout.pyz
+          if-no-files-found: error
+          retention-days: 5
+      - name: Save decision evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-evidence
+          path: .sentinel/runs/*.json
+          retention-days: 5

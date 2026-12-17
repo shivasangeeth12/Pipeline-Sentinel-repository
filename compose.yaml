@@ -1,0 +1,14 @@
+services:
+  hindsight:
+    image: ghcr.io/vectorize-io/hindsight:latest
+    ports:
+      - "127.0.0.1:8888:8888"
+      - "127.0.0.1:9999:9999"
+    environment:
+      HINDSIGHT_API_LLM_PROVIDER: groq
+      HINDSIGHT_API_LLM_API_KEY: ${GROQ_API_KEY:?Set GROQ_API_KEY for self-hosted Hindsight}
+      HINDSIGHT_API_LLM_MODEL: openai/gpt-oss-20b
+    volumes:
+      - memory:/home/hindsight/.pg0
+volumes:
+  memory:
