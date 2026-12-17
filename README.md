@@ -4,6 +4,8 @@
 
 A ticket shop is cutting its database pool from 10 connections to 3. One shopper can check out just fine. What happens when the ticket sale opens? Sentinel recalls a previous checkout failure, forecasts missed requests, runs the exact workload on the proposed build, then either stops the pipeline or stages the tested build.
 
+[Watch the 54-second offline demo](docs/Pipeline-Sentinel-Demo.mp4) · [View the verified Actions run](https://github.com/shivasangeeth12/Pipeline-Sentinel-repository/actions/runs/50067987818) · [Live setup](docs/LIVE.md)
+
 ## Run it in one minute
 
 Download and extract the repository. Install [Python 3.11 or newer](https://www.python.org/downloads/) if needed. On Windows double-click **Run-Demo.cmd**. Press Enter at each pause. In VS Code, open the project folder and use Terminal → New Terminal.

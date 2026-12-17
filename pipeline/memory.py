@@ -1,7 +1,7 @@
 """Hindsight owns live recall. SQLite is a separate, explicitly offline rehearsal."""
 from contextlib import closing
 from dataclasses import dataclass, asdict
-from datetime import datetime, timezone
+from datetime import datetime
 import json
 import os
 import re

@@ -22,6 +22,12 @@ jobs:
         run: python -m unittest discover -s tests -v
       - name: Reproduce and remember an isolated failure
         run: python sentinel.py lab examples/incident.json --offline --shoppers 4
+      - name: Confirm that a risky build cannot reach staging
+        run: |
+          result=0
+          python sentinel.py gate examples/repeat.json --offline || result=$?
+          test "$result" -eq 2
+          test ! -e .sentinel/offline/checkout.pyz
       - name: Check the submitted capacity using the recalled failure
         run: python sentinel.py gate --offline
       - name: Verify staged release

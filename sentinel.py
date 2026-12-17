@@ -16,7 +16,7 @@ KEYS = ("HINDSIGHT_API_KEY", "HINDSIGHT_URL", "GROQ_API_KEY", "BANK_ID", "GROQ_M
 
 
 def setup():
-    print("Store credentials in .sentinel/keys.json on this computer only.")
+    print("Credentials are saved in plaintext under .sentinel/keys.json. Use a private computer.")
     print("Use a dedicated Hindsight Cloud bank. Environment variables take priority.")
     path = lab.state() / "keys.json"
     if path.exists() and input("Replace the existing local settings? [y/N] ").lower() != "y":
@@ -37,6 +37,8 @@ def settings():
     if path.is_file():
         values = json.loads(path.read_text(encoding="utf-8"))
         for k in KEYS:
+            if k == "HINDSIGHT_API_KEY" and os.getenv("HINDSIGHT_URL", "").startswith("http://"):
+                continue  # Never copy a saved cloud credential to a local server.
             if k in values and isinstance(values[k], str):
                 os.environ.setdefault(k, values[k])
 
@@ -53,6 +55,7 @@ def history():
 
 
 def demo(args):
+    lab.write_json(lab.state() / "demo.json", {"complete": False, "steps": []})
     print(ui.tint("\n  PIPELINE SENTINEL   /   Ticket checkout   /   Release rehearsal"))
     print("  " + ("Live Hindsight" if args.live else "Offline SQLite rehearsal") +
           (" + Groq" if args.ai else "") + "   |   Synthetic shoppers   |   Local staging only\n")

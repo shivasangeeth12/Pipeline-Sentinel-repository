@@ -89,7 +89,7 @@ def process(args):
                 if args.require:
                     failures.sort(key=lambda i: i.id != args.require)
                 others = [e for e in items if e not in failures]
-                top = (failures[:5] + others[:3])
+                top = failures[:5] + others[:3]
                 record["evidence"] = [e.id for e in top]
                 record["build_failures"] = sum(i.outcome == "build_failed" for i in items)
                 passed = [i for i in others if i.outcome == "passed"]
@@ -122,7 +122,8 @@ def process(args):
                 return finish("REVIEW", record["advice_error"])
             if mode == "gate" and not missed and not record.get("incident"):
                 return finish("REVIEW", "No recent failed burst recalled. Run the lab or inspect the bank.")
-            if hashlib.sha256(artifact.read_bytes()).hexdigest() != record["sha256"]:
+            verified_bytes = artifact.read_bytes()
+            if hashlib.sha256(verified_bytes).hexdigest() != record["sha256"]:
                 return finish("BLOCK", "Artifact changed after testing.")
             try:
                 learn("failed" if missed else "passed", worst["shoppers"], worst["served"])
@@ -136,7 +137,7 @@ def process(args):
                 return finish("BLOCK", f"{missed} checkout(s) missed. Restore capacity and retest.")
             # Separate rehearsal and live slots. Only this path can advance the pointer.
             target = home / ("live" if args.live else "offline") / "checkout.pyz"
-            lab.atomic(target, artifact.read_bytes())
+            lab.atomic(target, verified_bytes)
             record["promoted"] = True
             return finish("ALLOW", "Checks passed. Local staging artifact updated.")
         except memory.Unavailable as exc:
