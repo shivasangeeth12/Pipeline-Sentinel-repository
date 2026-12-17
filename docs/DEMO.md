@@ -9,7 +9,7 @@
 - Rehearse with `py sentinel.py demo --offline`. Check the terminal at 100 columns or wider. Use large type and hide all secret settings.
 - Verify your dedicated Hindsight bank and Band agent using [the setup guide](LIVE.md). Leave the Hindsight evidence view open. Use a fresh dedicated bank for a clean four-shopper demo.
 - Start `py sentinel.py demo --live --interactive`. Include `--ai` only if you have verified the extra Groq review. If you want the judges to choose a load, add `--shoppers 7` and substitute their selection from 4 through 10.
-- Record the live attempt locally. Keep the offline walkthrough as a clearly labelled backup. Do not present a rehearsal as online evidence.
+- Record the live attempt locally. Keep the narrated Hindsight walkthrough as a backup. Label it as a replay of the GitHub Actions run.
 
 | Time | Do this | Say this |
 | --- | --- | --- |

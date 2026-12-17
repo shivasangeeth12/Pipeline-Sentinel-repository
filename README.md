@@ -4,7 +4,9 @@
 
 A ticket shop is cutting its database pool from 10 connections to 3. One shopper can check out just fine. What happens when the ticket sale opens? Sentinel recalls a previous checkout failure, forecasts missed requests, runs the exact workload on the proposed build, then either stops the pipeline or stages the tested build.
 
-[Watch the 54-second offline demo](docs/Pipeline-Sentinel-Demo.mp4) · [View the verified Actions run](https://github.com/shivasangeeth12/Pipeline-Sentinel-repository/actions/runs/50067987818) · [Live setup](docs/LIVE.md)
+[Watch the 54-second Hindsight demo](docs/Pipeline-Sentinel-Demo.mp4) · [View the verified Actions run](https://github.com/shivasangeeth12/Pipeline-Sentinel-repository/actions/runs/50067987818) · [Live setup](docs/LIVE.md)
+
+**Verified with real Hindsight.** The [key-free integration run](https://github.com/shivasangeeth12/Pipeline-Sentinel-repository/actions/runs/50070138183) retrieved incident `DEP-251E1A1773` after a process restart. It predicted one missed checkout and blocked the three-connection candidate. The repaired build served all four. [See the recorded output](docs/EVIDENCE.md).
 
 ## Run it in one minute
 
@@ -15,7 +17,7 @@ py sentinel.py demo
 py sentinel.py history
 ```
 
-On Linux or macOS replace `py` with `python3`. No pip install is needed. The first run uses **offline SQLite rehearsal** with no cloud calls. Use **Run-Live.cmd** for the Hindsight demonstration. See the [live setup guide](docs/LIVE.md).
+On Linux or macOS replace `py` with `python3`. No pip install is needed. The first run uses **offline SQLite rehearsal** with no cloud calls. Use **Run-Hindsight.cmd** with Docker Desktop for real Hindsight memory without API keys. **Run-Live.cmd** supports Hindsight Cloud. See the [live setup guide](docs/LIVE.md).
 
 | Experiment | Pool | What the check measures | Outcome in a fresh demo |
 | --- | ---: | --- | --- |
@@ -28,7 +30,7 @@ Sentinel compares the SHA-256 of the first and third builds. Only the test plan 
 
 ## Live hackathon run
 
-1. Set up a dedicated Hindsight bank called `sentinel-tickets`. Run `py sentinel.py setup` once. Enter keys locally at the hidden prompts.
+1. For the key-free route, use **Run-Hindsight.cmd** and continue at step 3. Alternatively, set up a dedicated Hindsight bank called `sentinel-tickets`. Run `py sentinel.py setup` once. Enter keys locally at the hidden prompts.
 2. Run `py sentinel.py demo --live --interactive`. This requires a real Hindsight retain and recall. Add `--ai` for a Groq review that cites an incident and chooses a replay size. No automatic switch to SQLite occurs.
 3. Connect [Band Desktop](https://www.band.ai/) to the read-only helper in [LIVE.md](docs/LIVE.md). Ask the agent to explain the comparison and identify the recalled incident.
 4. Use [the judging script](docs/DEMO.md) and [team materials](docs/TEAM.md). Record a live run for submission. Offline rehearsal by itself does not satisfy the event's Hindsight requirement.

@@ -4,7 +4,22 @@
 
 ## 1. Pick a memory store
 
-**Cloud is the simplest Windows route.** Sign in to [Hindsight Cloud](https://ui.hindsight.ai/), create an isolated memory bank with ID `sentinel-tickets` and make an API key that can retain and recall in that bank. Use an empty bank for the first comparison. The event PDF lists promo code `MEMHACK1218` for the billing section after registration. Check current eligibility and usage before enabling any paid service. The offline practice run costs nothing and works without an account.
+**Local Hindsight without API keys.** If Docker Desktop is already running on Windows, double-click **Run-Hindsight.cmd**. The first download includes the server and embedding models, so set it up before presenting. This option needs no cloud key and makes no generative model calls. It uses Hindsight's chunk storage and semantic recall. You can inspect the ticket bank in the [local control panel](http://127.0.0.1:9999/). The named volume keeps memory between restarts.
+
+The same steps in PowerShell are below. Wait for the health URL to return success before the demo. Press Enter for each stage. Stop the server once you have viewed the evidence.
+
+```powershell
+docker compose -f compose.local.yaml up -d
+curl.exe --fail http://127.0.0.1:8888/health/ready
+$env:HINDSIGHT_URL = "http://127.0.0.1:8888"
+$env:BANK_ID = "sentinel-tickets"
+py sentinel.py demo --live --interactive
+docker compose -f compose.local.yaml down
+```
+
+In GitHub Actions select **Hindsight integration** to repeat this on a clean runner. This does not require local Docker. GitHub runner allowances apply. The test checks that the run finishes while the offline SQLite memory file is absent. Download the semantic-replay artifact for comparison. The GitHub test server is temporary.
+
+**Cloud is an alternative if Docker is unavailable.** Sign in to [Hindsight Cloud](https://ui.hindsight.ai/), create an isolated memory bank with ID `sentinel-tickets` and make an API key that can retain and recall in that bank. Use an empty bank for the first comparison. The event PDF lists promo code `MEMHACK1218` for the billing section after registration. Check current eligibility and usage before enabling any paid service. The offline practice run costs nothing and works without an account.
 
 From the extracted folder in VS Code run the following.
 
@@ -17,7 +32,7 @@ Setup prompts for the Hindsight key, the bank ID and optionally a [Groq key](htt
 
 **With Groq** run `py sentinel.py demo --live --ai --interactive`. The default model is `openai/gpt-oss-20b`. Hindsight does the memory retrieval. Groq proposes an incident and test size and explains risk. Without this option the policy selects the largest retrieved failure directly. A requested AI review that cannot be validated holds a passing candidate. A measured failure always blocks.
 
-**Optional self-hosted route.** With Docker and a Groq key provided through the environment, run `docker compose up -d`. Wait for the service and open [the local Hindsight UI](http://127.0.0.1:9999/) to prepare a dedicated bank. This mode still sends data to the configured model provider. Do not use cloud keys with a local server. In a new terminal without a cloud settings file run the following.
+**Optional self-hosted route with model-based extraction.** With Docker and a Groq key provided through the environment, run `docker compose up -d`. Wait for the service and open [the local Hindsight UI](http://127.0.0.1:9999/) to prepare a dedicated bank. This mode still sends data to the configured model provider. Do not use cloud keys with a local server. In a new terminal without a cloud settings file run the following.
 
 ```powershell
 $env:HINDSIGHT_URL = "http://127.0.0.1:8888"
