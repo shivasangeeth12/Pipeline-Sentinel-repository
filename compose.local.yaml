@@ -1,0 +1,15 @@
+# Full Hindsight with local semantic embeddings. No language-model API or keys.
+services:
+  hindsight:
+    image: ghcr.io/vectorize-io/hindsight:latest
+    ports:
+      - "127.0.0.1:8888:8888"
+      - "127.0.0.1:9999:9999"
+    environment:
+      HINDSIGHT_API_LLM_PROVIDER: none
+      HINDSIGHT_API_RETAIN_EXTRACTION_MODE: chunks
+      HINDSIGHT_API_ENABLE_OBSERVATIONS: "false"
+    volumes:
+      - tickets:/home/hindsight/.pg0
+volumes:
+  tickets:

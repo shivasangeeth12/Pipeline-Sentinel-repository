@@ -1,0 +1,46 @@
+name: Hindsight integration
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'compose.local.yaml'
+      - '.github/workflows/semantic.yml'
+      - 'pipeline/memory.py'
+jobs:
+  memory:
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      HINDSIGHT_URL: http://127.0.0.1:8888
+      BANK_ID: sentinel-tickets
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Start open source Hindsight with local embeddings
+        run: |
+          docker compose -f compose.local.yaml up -d --quiet-pull
+          docker inspect --format '{{.Image}}' "$(docker compose -f compose.local.yaml ps -q hindsight)"
+          curl -sSf --max-time 5 --retry 60 --retry-delay 3 --retry-all-errors "$HINDSIGHT_URL/health/ready"
+      - name: Record an incident, recall after restart and verify the recovered release
+        run: |
+          python3 sentinel.py demo --live
+          test ! -e .sentinel/rehearsal.sqlite
+          test -s .sentinel/live/checkout.pyz
+          python3 .sentinel/live/checkout.pyz 4
+      - name: Export comparison
+        uses: actions/upload-artifact@v4
+        with:
+          name: semantic-replay
+          path: .sentinel/demo.json
+          if-no-files-found: error
+          retention-days: 5
+      - if: failure()
+        name: Inspect dedicated test server
+        run: docker compose -f compose.local.yaml logs --tail 80
+      - if: always()
+        name: Stop test server
+        run: docker compose -f compose.local.yaml down
