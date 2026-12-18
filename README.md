@@ -87,3 +87,16 @@ flowchart TD
 The ticket service uses worker threads, bounded connection leases and in-memory SQLite snapshot reads. Requests overlapping in a burst must acquire a connection immediately. The observed misses are synthetic lab outcomes. The forecast is a simple capacity estimate for this model, never a probability or a prediction of real revenue. This project handles one checkout service and one infrastructure setting. It does not deploy to production or run arbitrary repository code. Only run trusted copies of this project.
 
 See [tests](tests/test_pipeline.py) for process restarts, malformed evidence, build errors, HTTP contract simulations, staging integrity and Band tool checks. The ordinary CI workflow uses no provider secrets. The manual Hindsight workflow is separate.
+
+## Public simulator
+
+Use the browser to choose 4–10 shoppers and run the same Python CLI in a temporary directory. Each run has its own SQLite rehearsal memory, is limited to 35 seconds and is discarded after returning a filtered JSON report. Only one run is accepted at a time. The Hindsight replay is a separate narrated recording of the verified integration. No provider keys, arbitrary commands, production deployments or access to private files are required by the public app.
+
+For a local preview use the following commands.
+
+```sh
+python -m pip install -r requirements-demo.txt
+python -m uvicorn showcase:app --host 127.0.0.1 --port 8080 --lifespan off --ws none
+```
+
+The Render web service uses a single worker on 0.0.0.0 with the PORT supplied by Render and a /healthz probe. Run the test suite in the build step before starting the service. Only publish from a trusted branch.

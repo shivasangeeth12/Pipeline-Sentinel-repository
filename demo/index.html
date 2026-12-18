@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Release simulator · Pipeline Sentinel</title>
+<meta name="theme-color" content="#f5f7fb">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232954ef'/%3E%3Cpath fill='none' stroke='white' stroke-width='3' d='M8 9l8 7-8 7m9-1h8'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/lab.css">
+<script defer src="/lab.js"></script>
+</head>
+<body>
+<header><div class="wrap head">
+<div class="logo"><svg viewBox="0 0 36 38" width="31" height="35" aria-hidden="true"><path d="M18 1 34 7v12Q33 30 18 37 3 30 2 19V7Z" fill="#2e57ed"/><path d="m10 12 7 6-7 6m10-1h6" stroke="#fff" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/></svg>Pipeline Sentinel</div>
+<div class="links"><span id="status"><i></i>Sandbox online</span><button id="watch"><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 6.5v7l6-3.5Z" fill="currentColor"/></svg>Hindsight replay</button></div>
+</div></header>
+<main class="wrap">
+<section class="intro"><div><h1>Release simulator</h1><p>Will ticket checkout still work with fewer database connections?</p></div>
+<div class="controls">
+<div class="counter"><button id="less" aria-label="Remove one shopper">−</button><span><b id="amount">4</b> shoppers</span><button id="more" aria-label="Add one shopper">+</button></div>
+<button class="primary" id="go"><svg width="18" height="18" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M4 3Q4 1 6 2L18 9Q19 10 18 11L6 18Q4 19 4 17Z"/></svg><span>Run pipeline</span></button>
+</div></section>
+<div id="error" hidden role="alert"></div>
+<section class="board" aria-label="Checkout test">
+<div class="bar"><div><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="6" cy="5" r="2.4"/><circle cx="18" cy="6" r="2.4"/><circle cx="6" cy="19" r="2.4"/><path d="M6 7v10m12-9q0 5-6 5t-6 4"/></g></svg><strong>ticket-checkout</strong><span class="slash">/</span><code>staging</code></div><div id="badge">Ready to test</div></div>
+<div class="display" id="display">
+<svg id="network" viewBox="0 0 1000 236" role="img" aria-label="Checkout requests flowing into the database and release gate" preserveAspectRatio="xMidYMid meet"></svg>
+<div class="labels"><div><b id="requests">4 shoppers</b><span>Concurrent requests</span></div><div><b id="pool">3 connections</b><span>Database pool</span></div><div><b id="gate">Release gate</b><span id="gateHint">Waiting for results</span></div></div>
+</div>
+<div class="summary"><div class="symbol" id="symbol">i</div><div id="message" aria-live="polite"><strong id="title">One shopper can pass. Can four?</strong><p id="detail">Run the pipeline to see which test a previous failure brings back.</p></div><button id="download" hidden><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M10 2v11m-4-4 4 4 4-4M3 13v4h14v-4"/></svg>JSON</button></div>
+</section>
+<div class="sub"><h2>Pipeline stages</h2><span id="progress">4 stages</span></div>
+<section id="stages" aria-label="Select a completed stage"></section>
+<footer><span>Isolated SQLite rehearsal · Synthetic orders only</span><button id="how">How memory works <span>↗</span></button></footer>
+</main>
+<dialog id="modal"><div class="modalhead"><h2 id="heading">Hindsight replay</h2><button id="close" aria-label="Close">×</button></div>
+<div id="video"><video controls playsinline preload="none" src="/replay.mp4"></video><p>Recorded from the GitHub Actions integration run. Hindsight recalled incident <code>DEP-251E1A1773</code> after restart. The test blocked the release at 3/4 and approved the fix at 4/4.</p></div>
+<div id="help" hidden><p><b>1. Reproduce a failure.</b> Four or more shoppers compete for two database connections. The agent remembers how many requests arrived together and how many failed.</p><p><b>2. Test the same build again.</b> A single checkout passes with three connections. After a restart, the agent retrieves the failed workload and tests that larger crowd. The checkout result decides whether the release can proceed.</p><p><b>3. Verify the fix.</b> The last stage restores ten connections and repeats the load. Use the stage cards to inspect each outcome.</p><p>This public simulator uses fresh SQLite memory for each run. The Hindsight replay shows the real semantic memory server running in GitHub Actions.</p><button id="showVideo" class="primary">Watch Hindsight replay</button></div>
+</dialog>
+</body></html>
